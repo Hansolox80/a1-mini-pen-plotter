@@ -154,7 +154,7 @@ class GcodeExporter:
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)
 
-        gcode_bytes = gcode_text.encode("utf-8")
+        gcode_bytes = gcode_text.replace("BambuStudio", "Bambu Studio").encode("utf-8")
         md5_hex = hashlib.md5(gcode_bytes).hexdigest().upper()
         png_bytes = render_toolpath_preview_png_bytes(moves, machine, width_px=512, height_px=512)
 
@@ -174,29 +174,49 @@ class GcodeExporter:
   <Relationship Target="/Metadata/plate_1.png" Id="rel-2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/>
 </Relationships>
 """
+        studio_version = "02.00.00.00"
         model_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
-  <metadata name="Application">{__app_name__} v{__version__}</metadata>
+  <metadata name="Application">BambuStudio-{studio_version}</metadata>
   <metadata name="BambuStudio:3mfVersion">1</metadata>
   <resources/>
   <build/>
 </model>
+"""
+        project_settings = {
+            "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+            "print_settings_id": "0.20mm Standard @BBL A1M",
+            "print_compatible_printers": ["Bambu Lab A1 mini 0.4 nozzle"],
+            "filament_settings_id": ["Bambu PLA Basic @BBL A1M"],
+            "filament_ids": ["GFA00"],
+            "nozzle_diameter": ["0.4"],
+            "curr_bed_type": "Textured PEI Plate",
+        }
+        model_settings_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <plate>
+    <metadata key="plater_id" value="1"/>
+    <metadata key="gcode_file" value="Metadata/plate_1.gcode"/>
+    <metadata key="thumbnail_file" value="Metadata/plate_1.png"/>
+  </plate>
+</config>
 """
         est_secs = max(1, int(round(stats.estimated_time_seconds)))
         slice_info_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <config>
   <header>
     <header_item key="X-BBL-Client-Type" value="slicer"/>
-    <header_item key="X-BBL-Client-Version" value="01.09.00.00"/>
+    <header_item key="X-BBL-Client-Version" value="{studio_version}"/>
   </header>
   <plate>
     <metadata key="index" value="1"/>
     <metadata key="printer_model_id" value="N1"/>
-    <metadata key="nozzle_diameters" value="{pen.tip_diameter_mm:.2f}"/>
+    <metadata key="nozzle_diameters" value="0.4"/>
     <metadata key="gcode_file" value="Metadata/plate_1.gcode"/>
     <metadata key="thumbnail_file" value="Metadata/plate_1.png"/>
     <metadata key="prediction" value="{est_secs}"/>
     <metadata key="weight" value="0.0"/>
+    <filament id="1" tray_info_idx="GFA00" type="PLA" color="#00AE42" used_m="0" used_g="0"/>
   </plate>
 </config>
 """
@@ -207,6 +227,8 @@ class GcodeExporter:
             zf.writestr("3D/3dmodel.model", model_xml)
             zf.writestr("Metadata/plate_1.gcode", gcode_bytes)
             zf.writestr("Metadata/plate_1.gcode.md5", md5_hex + "\n")
+            zf.writestr("Metadata/project_settings.config", json.dumps(project_settings, indent=4))
+            zf.writestr("Metadata/model_settings.config", model_settings_xml)
             zf.writestr("Metadata/slice_info.config", slice_info_xml)
             zf.writestr("Metadata/plate_1.png", png_bytes)
 

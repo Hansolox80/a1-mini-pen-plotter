@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import math
 import os
 from pathlib import Path
@@ -393,7 +394,7 @@ def test_bambu_3mf_deep_container_verification(tmp_path):
     assert len(moves) > 0
 
     gcode_gen = GcodeGenerator(machine=machine, pen=pen, workflow_mode=WorkflowMode.BAMBU_STUDIO_3MF)
-    gcode = gcode_gen.generate(moves, stats, project_name="Bambu_Verification_Square")
+    gcode = gcode_gen.generate(moves, stats, project_name="BambuStudio_Verification_Square")
 
     pkg_path = tmp_path / "test_a1_mini_package.gcode.3mf"
     GcodeExporter.export_bambu_3mf_file(str(pkg_path), moves, gcode, stats, machine, pen)
@@ -414,13 +415,24 @@ def test_bambu_3mf_deep_container_verification(tmp_path):
         expected_md5 = hashlib.md5(plate_gcode_bytes).hexdigest().strip().lower()
         recorded_md5 = z.read("Metadata/plate_1.gcode.md5").decode("utf-8").strip().lower()
         assert recorded_md5 == expected_md5
+        assert b"BambuStudio" not in plate_gcode_bytes
 
         # Verify slice_info.config content
         slice_cfg = z.read("Metadata/slice_info.config").decode("utf-8")
         assert "plate_1" in slice_cfg
         assert "printer_model_id" in slice_cfg
         assert "N1" in slice_cfg
-        assert "nozzle_diameters" in slice_cfg
+        assert 'key="nozzle_diameters" value="0.4"' in slice_cfg
+        assert 'tray_info_idx="GFA00"' in slice_cfg
+
+        # Verify the plate is described before its slice_info.config and matches the A1 Mini
+        assert namelist.index("Metadata/model_settings.config") < namelist.index("Metadata/slice_info.config")
+        assert "Metadata/plate_1.gcode" in z.read("Metadata/model_settings.config").decode("utf-8")
+        assert ">BambuStudio-" in z.read("3D/3dmodel.model").decode("utf-8")
+        project_cfg = json.loads(z.read("Metadata/project_settings.config"))
+        assert project_cfg["printer_settings_id"] == "Bambu Lab A1 mini 0.4 nozzle"
+        assert project_cfg["print_compatible_printers"] == ["Bambu Lab A1 mini 0.4 nozzle"]
+        assert project_cfg["filament_ids"] == ["GFA00"]
 
         # Verify plate_1.png is a valid, readable PNG image
         png_bytes = z.read("Metadata/plate_1.png")

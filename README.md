@@ -133,7 +133,7 @@ Plotting unoptimized SVG paths wastes up to 70% of total job time on rapid trave
 ### 5. Independent G-Code Generator & Bambu Workflows
 Outputs clean, structured, and commented G-code with three execution options:
 1. **A1 Mini Direct MicroSD Execution (`.gcode`)**: Minimal cold start routine (`M104 S0`, `M140 S0`, `M106 S0`, `G28`, immediate lift to Safe Z). Copy directly to the root of the A1 Mini MicroSD card and launch from the touchscreen.
-2. **Bambu Studio Package (`.gcode.3mf`)**: Open Packaging Conventions ZIP archive bundling `Metadata/plate_1.gcode`, `plate_1.gcode.md5`, `slice_info.config`, `3D/3dmodel.model`, and rendered PNG plate thumbnail. Double-click to open in Bambu Studio and print over Wi-Fi.
+2. **Bambu Studio Package (`.gcode.3mf`)**: Open Packaging Conventions ZIP archive bundling `Metadata/plate_1.gcode`, `plate_1.gcode.md5`, `slice_info.config`, `model_settings.config`, `project_settings.config`, `3D/3dmodel.model`, and rendered PNG plate thumbnail. Double-click to open in Bambu Studio and print over Wi-Fi.
 3. **Standard Generic Plotter (`.gcode`)**: Pure `G21`/`G90`/`G0`/`G1`/`G4` G-code for universal CNC and plotter firmware.
 
 ### 6. Live Toolpath Simulator & Inspector
