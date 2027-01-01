@@ -379,3 +379,25 @@ def test_canvas_interactive_corner_resize_tool(qapp):
     win.close()
 
 
+@pytest.fixture
+def big_picture(qapp, tmp_path):
+    svg = tmp_path / "picture.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1535">'
+        '<path d="M0 0H1024V1515H0Z" fill="none" stroke="#000"/></svg>',
+        encoding="utf-8",
+    )
+    win = MainWindow(check_recovery=False, synchronous_pipeline=True)
+    win.load_svg_file(str(svg), mark_dirty=False)
+    win.action_fit_to_safe_area()
+    yield win
+    win.close()
+
+
+@pytest.mark.parametrize("field", ["spn_pos_x", "spn_pos_y"])
+def test_changing_the_position_keeps_the_size(big_picture, field):
+    before = big_picture.current_drawing_bounds
+    spin = getattr(big_picture.right_inspector, field)
+    spin.setValue(spin.value() + 1)
+    after = big_picture.current_drawing_bounds
+    assert (after.width, after.height) == pytest.approx((before.width, before.height))
