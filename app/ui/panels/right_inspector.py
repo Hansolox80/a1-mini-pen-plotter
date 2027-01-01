@@ -176,8 +176,8 @@ class RightInspectorPanel(QFrame):
         form = QFormLayout()
         form.setSpacing(5)
 
-        self.spn_scale_x = self._make_dspin(0.01, 50.0, 1.0, "×")
-        self.spn_scale_y = self._make_dspin(0.01, 50.0, 1.0, "×")
+        self.spn_scale_x = self._make_dspin(0.00001, 50.0, 1.0, "×", decimals=8)
+        self.spn_scale_y = self._make_dspin(0.00001, 50.0, 1.0, "×", decimals=8)
         self.chk_lock_aspect = QCheckBox("Lock Aspect Ratio", card)
         self.chk_lock_aspect.setChecked(True)
         self.spn_rotation = self._make_dspin(-360.0, 360.0, 0.0, "°")
@@ -334,10 +334,10 @@ class RightInspectorPanel(QFrame):
 
         return card
 
-    def _make_dspin(self, min_v: float, max_v: float, val: float, suffix: str) -> QDoubleSpinBox:
+    def _make_dspin(self, min_v: float, max_v: float, val: float, suffix: str, decimals: int = 2) -> QDoubleSpinBox:
         spn = QDoubleSpinBox(self)
+        spn.setDecimals(decimals)
         spn.setRange(min_v, max_v)
-        spn.setDecimals(2)
         spn.setSingleStep(0.5)
         spn.setSuffix(suffix)
         spn.setValue(val)
